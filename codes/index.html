@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mosswood · Asset Lab</title>
+    <link rel="stylesheet" href="src/style.css" />
+    <link rel="icon" href="assets/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <img src="assets/mark.svg" alt="" width="41" height="41" />
+      <strong>Mosswood</strong><span class="divider"></span
+      ><span class="lab">Asset Lab</span>
+      <div class="actions">
+        <button
+          id="guide"
+          title="Controls and shortcuts"
+          aria-label="Controls and shortcuts"
+        >
+          <i data-icon="keyboard"></i><span>Shortcuts</span>
+        </button>
+        <div class="export-area">
+          <button
+            class="primary"
+            id="export"
+            aria-expanded="false"
+            aria-controls="formats"
+          >
+            <i data-icon="download"></i>Export<i data-icon="chevron-down"></i>
+          </button>
+          <div class="popup" id="formats" hidden>
+            <button data-save="glb">
+              <i data-icon="box"></i
+              ><span
+                >3D model<small
+                  >GLB · Static mesh with vertex colors</small
+                ></span
+              >
+            </button>
+            <button data-save="png">
+              <i data-icon="image"></i
+              ><span>Sprite<small>PNG · Current view, transparent</small></span>
+            </button>
+            <button data-save="sheet">
+              <i data-icon="film"></i
+              ><span
+                >8-direction sheet<small
+                  >PNG · Eight evenly spaced views</small
+                ></span
+              >
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside id="library">
+        <div class="library-top">
+          <div class="row">
+            <h2>Library</h2>
+            <span id="count"></span>
+          </div>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              id="query"
+              type="search"
+              aria-label="Search assets"
+              placeholder="Search assets…"
+              autocomplete="off"
+            /><kbd>/</kbd></label
+          >
+          <div class="filters">
+            <label class="select"
+              ><select id="category" aria-label="Filter category">
+                <option value="">All categories</option></select
+              ><i data-icon="chevron-down"></i
+            ></label>
+            <button
+              id="saved"
+              class="tool"
+              title="Favorites only"
+              aria-label="Favorites only"
+              aria-pressed="false"
+            >
+              <i data-icon="star"></i>
+            </button>
+          </div>
+        </div>
+        <div id="items"></div>
+      </aside>
+      <section id="stage" aria-label="Interactive model preview">
+        <div class="grid"></div>
+        <div id="heading">
+          <div class="caption" id="type"></div>
+          <div class="row">
+            <h1 id="name"></h1>
+            <button
+              id="favorite"
+              aria-pressed="false"
+              title="Favorite this asset (F)"
+              aria-label="Favorite asset"
+            >
+              <i data-icon="star"></i>
+            </button>
+          </div>
+        </div>
+        <button
+          class="tool"
+          id="expand"
+          title="Toggle focus view (Space)"
+          aria-label="Toggle focus view"
+          aria-pressed="false"
+        >
+          <i data-icon="expand"></i>
+        </button>
+        <div class="viewport">
+          <canvas
+            id="model"
+            tabindex="0"
+            aria-label="3D model. Drag to orbit, scroll to zoom."
+          ></canvas>
+        </div>
+        <div class="tools">
+          <button id="left" title="Rotate left (A)" aria-label="Rotate left">
+            <i data-icon="rotate-ccw"></i>
+          </button>
+          <button
+            id="play"
+            title="Auto rotate (R)"
+            aria-label="Auto rotate"
+            aria-pressed="false"
+          >
+            <i data-icon="play"></i>
+          </button>
+          <button id="right" title="Rotate right (D)" aria-label="Rotate right">
+            <i data-icon="rotate-cw"></i>
+          </button>
+          <span class="divider"></span>
+          <button id="minus" title="Zoom out (-)" aria-label="Zoom out">
+            <i data-icon="minus"></i>
+          </button>
+          <output id="zoom">100%</output>
+          <button id="plus" title="Zoom in (+)" aria-label="Zoom in">
+            <i data-icon="plus"></i>
+          </button>
+          <span class="divider"></span>
+          <button id="fit" title="Reset camera (0)" aria-label="Reset camera">
+            <i data-icon="scan"></i>
+          </button>
+        </div>
+        <div class="foot">
+          <span
+            ><i data-icon="mouse"></i
+            ><span>Drag to orbit · Scroll to zoom</span></span
+          ><span><i data-icon="triangle"></i><span id="tris"></span></span>
+        </div>
+      </section>
+      <aside id="controls">
+        <div class="row">
+          <h2>Inspector</h2>
+          <button
+            id="reset"
+            title="Reset all settings"
+            aria-label="Reset all settings"
+          >
+            <i data-icon="reset"></i>Reset
+          </button>
+        </div>
+        <section>
+          <h3>Render style</h3>
+          <div class="modes" aria-label="Render style">
+            <button data-mode="pixel"><i data-icon="pixel"></i>Pixel art</button
+            ><button data-mode="full"><i data-icon="box"></i>Full 3D</button>
+          </div>
+          <div id="pixelControl"></div>
+          <label class="toggle"
+            >Outlines<input id="outline" type="checkbox"
+          /></label>
+          <label class="toggle"
+            >Shadows<input id="shadows" type="checkbox"
+          /></label>
+          <label class="toggle">Grid<input id="grid" type="checkbox" /></label>
+        </section>
+        <section>
+          <h3>Lighting</h3>
+          <div class="lights" aria-label="Lighting preset">
+            <button data-light="day"><i data-icon="sun"></i>Day</button
+            ><button data-light="dusk"><i data-icon="sunset"></i>Dusk</button
+            ><button data-light="night"><i data-icon="moon"></i>Night</button>
+          </div>
+          <div id="sunControl"></div>
+        </section>
+        <section>
+          <h3>Camera</h3>
+          <div id="elevationControl"></div>
+          <div id="angleControl"></div>
+          <label
+            class="toggle"
+            title="Keep proportions between assets at 16 pixels per unit"
+            >Fixed scale<input type="checkbox" id="fixed"
+          /></label>
+          <small id="scaleNote" hidden></small>
+        </section>
+      </aside>
+    </main>
+    <dialog id="shortcuts">
+      <div class="row">
+        <h2>Keyboard shortcuts</h2>
+        <button id="close" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <dl>
+        <dt>Browse assets</dt>
+        <dd>← →</dd>
+        <dt>Search library</dt>
+        <dd>/</dd>
+        <dt>Favorite</dt>
+        <dd>F</dd>
+        <dt>Orbit camera</dt>
+        <dd>A D</dd>
+        <dt>Auto rotate</dt>
+        <dd>R</dd>
+        <dt>Zoom</dt>
+        <dd>− +</dd>
+        <dt>Reset camera</dt>
+        <dd>0</dd>
+        <dt>Focus view</dt>
+        <dd>Space</dd>
+        <dt>Switch render style</dt>
+        <dd>P</dd>
+        <dt>Toggle outlines</dt>
+        <dd>O</dd>
+      </dl>
+    </dialog>
+    <div id="message" role="status" hidden></div>
+    <script src="assets/lab.js"></script>
+  </body>
+</html>
