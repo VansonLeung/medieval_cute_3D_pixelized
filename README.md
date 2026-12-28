@@ -1,6 +1,8 @@
 # Mosswood Asset Lab
 
-Open [codes/index.html](codes/index.html) in a WebGL 2 browser. The lab works offline with the files in this folder. No server or install is needed to preview or export assets.
+**[Open the live asset lab](https://vansonleung.github.io/medieval_cute_3D_pixelized/)** in a WebGL 2 browser.
+
+For offline use, download the repository and open [codes/index.html](codes/index.html). No server or install is needed to preview or export assets.
 
 ![Mosswood Asset Lab showing the cottage garden](docs/asset-lab.png)
 
@@ -39,3 +41,5 @@ npm test
 ```
 
 The build regenerates the browser bundle, GLBs, thumbnails, sprites, catalog and preview screenshot. For JavaScript-only interface changes, `npm run ui` rebuilds the bundle. The tests validate and reload the GLBs, check sprite bounds, render every model and exercise browser interactions and downloads.
+
+GitHub Pages serves the root of the `gh-pages` branch. To publish a new version, copy `index.html`, `assets/` and `src/style.css` from `codes/` into the same relative paths at the root of that branch, keep `.nojekyll`, and push the branch. Changes to `main` alone leave the live site unchanged.
