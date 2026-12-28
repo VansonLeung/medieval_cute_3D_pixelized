@@ -4,8 +4,8 @@ import { catalog, geometry } from './src/catalog.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { Mesh, MeshStandardMaterial, Scene } from 'three'
 await build({
-  entryPoints: ['src/app.js'],
-  outfile: 'assets/lab.js',
+  entryPoints: { lab: 'src/app.js', scene: 'src/scene.js' },
+  outdir: 'assets',
   minify: true,
   bundle: true,
   format: 'iife',

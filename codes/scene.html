@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mosswood · Scene Lab</title>
+    <link rel="stylesheet" href="src/style.css" />
+    <link rel="stylesheet" href="src/scene.css" />
+    <link rel="icon" href="assets/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <img src="assets/mark.svg" alt="" width="41" height="41" />
+      <strong>Mosswood</strong><span class="divider"></span>
+      <nav aria-label="Workspace">
+        <a href="index.html">Asset Lab</a
+        ><a href="scene.html" aria-current="page">Scene Lab</a>
+      </nav>
+      <div class="actions">
+        <button id="load" aria-label="Load scene JSON" title="Load scene JSON">
+          <i data-icon="folder"></i><span>Load</span>
+        </button>
+        <input type="file" accept=".json,application/json" hidden id="file" />
+        <button id="save" aria-label="Save scene JSON" title="Save scene JSON">
+          <i data-icon="download"></i><span>Save</span>
+        </button>
+        <button id="test" class="primary"><i data-icon="play"></i>Play</button>
+      </div>
+    </header>
+    <main>
+      <aside id="library">
+        <div class="library-top">
+          <div class="row">
+            <h2>Library</h2>
+            <span id="count"></span>
+          </div>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              id="query"
+              type="search"
+              aria-label="Search assets"
+              placeholder="Search assets…"
+              autocomplete="off"
+            /><kbd>/</kbd></label
+          >
+          <label class="select"
+            ><select id="category" aria-label="Filter category">
+              <option value="">All categories</option></select
+            ><i data-icon="chevron"></i
+          ></label>
+        </div>
+        <div id="items"></div>
+        <div class="note">
+          Drag an asset onto the map or select it and tap to place.
+        </div>
+      </aside>
+      <section id="stage" aria-label="Scene editor">
+        <canvas
+          tabindex="0"
+          aria-label="Scene. Drag objects to move them or drag empty ground to pan."
+          id="world"
+        ></canvas>
+        <div class="scene-head">
+          <label class="sheet picker"
+            ><i data-icon="map"></i
+            ><select id="preset" aria-label="Scene preset"></select
+            ><i data-icon="chevron"></i
+          ></label>
+          <div class="sheet history">
+            <button id="undo" aria-label="Undo" title="Undo (Ctrl / Cmd + Z)">
+              <i data-icon="undo"></i>
+            </button>
+            <button
+              id="redo"
+              aria-label="Redo"
+              title="Redo (Ctrl / Cmd + Shift + Z)"
+            >
+              <i data-icon="redo"></i>
+            </button>
+          </div>
+        </div>
+        <div id="actor" hidden><i data-icon="down"></i></div>
+        <div id="hint" hidden></div>
+        <div class="tools">
+          <button
+            id="selectTool"
+            title="Select and move (V)"
+            aria-label="Select and move"
+          >
+            <i data-icon="pointer"></i>
+          </button>
+          <button id="handTool" title="Pan (H)" aria-label="Pan">
+            <i data-icon="hand"></i>
+          </button>
+          <button id="paintTool" title="Paint (B)" aria-label="Paint terrain">
+            <i data-icon="brush"></i>
+          </button>
+          <button
+            id="spawnTool"
+            title="Place player start"
+            aria-label="Place player start"
+          >
+            <i data-icon="flag"></i>
+          </button>
+          <span class="divider"></span>
+          <button id="minus" title="Zoom out" aria-label="Zoom out">
+            <i data-icon="minus"></i></button
+          ><output id="zoom"></output
+          ><button id="plus" title="Zoom in" aria-label="Zoom in">
+            <i data-icon="plus"></i>
+          </button>
+          <button id="fit" title="Reset camera (0)" aria-label="Reset camera">
+            <i data-icon="scan"></i>
+          </button>
+        </div>
+        <div id="gameControls" hidden>
+          <span>Move with WASD or arrow keys · Esc to exit</span>
+          <div id="pad">
+            <button data-key="w" aria-label="Forward">↑</button>
+            <button data-key="a" aria-label="Left">←</button>
+            <button data-key="s" aria-label="Back">↓</button>
+            <button data-key="d" aria-label="Right">→</button>
+          </div>
+        </div>
+      </section>
+      <aside id="controls">
+        <div class="row">
+          <h2 id="headingText">Scene</h2>
+          <button id="reset" title="Restore this preset">
+            <i data-icon="reset"></i>Reset
+          </button>
+        </div>
+        <section id="object" hidden>
+          <div class="row">
+            <h3 id="objectName"></h3>
+            <button id="deselect" title="Deselect" aria-label="Deselect">
+              <i data-icon="close"></i>
+            </button>
+          </div>
+          <div id="yawControl"></div>
+          <div id="scaleControl"></div>
+          <div class="row object-buttons">
+            <button id="copy"><i data-icon="copy"></i>Duplicate</button
+            ><button id="remove"><i data-icon="trash"></i>Delete</button>
+          </div>
+        </section>
+        <section id="building" hidden>
+          <h3>Construction</h3>
+          <label class="select"
+            ><select id="phase" aria-label="Build stage">
+              <option>Foundation</option>
+              <option>Uprights</option>
+              <option>Rafters</option>
+              <option>Finished cottage</option></select
+            ><i data-icon="chevron"></i
+          ></label>
+        </section>
+        <section>
+          <h3>Terrain</h3>
+          <div class="textures" id="textures"></div>
+          <div id="radiusControl"></div>
+          <label class="toggle"
+            >Snap to grid<input id="snap" type="checkbox" checked
+          /></label>
+          <label class="toggle"
+            >Show grid<input id="grid" type="checkbox"
+          /></label>
+        </section>
+        <section>
+          <h3>Environment</h3>
+          <div class="lights">
+            <button data-light="day"><i data-icon="sun"></i>Day</button>
+            <button data-light="dusk"><i data-icon="sunset"></i>Dusk</button>
+            <button data-light="night"><i data-icon="moon"></i>Night</button>
+          </div>
+          <label class="select season"
+            ><i data-icon="leaf"></i
+            ><select id="season" aria-label="Season">
+              <option value="spring">Spring</option>
+              <option value="summer">Summer</option>
+              <option value="autumn">Autumn</option>
+              <option value="winter">Winter</option></select
+            ><i data-icon="chevron"></i
+          ></label>
+          <div id="sunControl"></div>
+        </section>
+        <section>
+          <h3>Camera</h3>
+          <div id="angleControl"></div>
+          <div id="elevationControl"></div>
+          <div id="pixelControl"></div>
+          <label class="toggle"
+            >Outlines<input type="checkbox" id="outline" checked
+          /></label>
+          <label class="toggle"
+            >Shadows<input type="checkbox" id="shadows" checked
+          /></label>
+        </section>
+      </aside>
+    </main>
+    <div id="message" role="status" hidden></div>
+    <script src="assets/scene.js"></script>
+  </body>
+</html>

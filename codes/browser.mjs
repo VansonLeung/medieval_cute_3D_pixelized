@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
-export async function browse() {
+export async function browse(file = 'index.html') {
   const executablePath =
     process.env.CHROME_PATH ||
     [
@@ -25,6 +25,6 @@ export async function browse() {
     errors.push(e)
     console.error(e)
   })
-  await page.goto(pathToFileURL(process.cwd() + '/index.html').href + '?build')
+  await page.goto(pathToFileURL(process.cwd() + '/' + file).href + '?build')
   return { browser, page, errors }
 }

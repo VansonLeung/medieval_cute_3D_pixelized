@@ -15,13 +15,23 @@ attribute float ink,fx;
 varying vec3 N,C,P;
 varying float groupID,effect;
 uniform float time;
+#ifdef WORLD
+uniform float stride;
+#endif
 void main(){
+ #ifdef WORLD
+ N=normalize(mat3(modelMatrix)*normal);
+ #else
  N=normal;
+ #endif
  C=color;
  P=(modelMatrix*vec4(position,1.)).xyz;
  groupID=ink;
  effect=fx;
  vec3 pos=position;
+ #ifdef WORLD
+ if(stride>0. && pos.y<.41)pos.z+=sign(pos.x)*sin(stride)*.14*(1.-pos.y/.41);
+ #endif
  if(fx==5.){
    pos.y+=.055*sin(8.*time+position.x*6.);
    pos.x+=.035*cos(time*5.+position.y);
@@ -31,7 +41,7 @@ void main(){
  }else if(fx==2.)pos.y+=.009*sin(time*4.+position.z*4.);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
 }`
-const fragment = `
+export const lighting = `
 varying vec3 N,C,P;
 varying float groupID,effect;
 uniform vec3 sunlight,mid,lit;
@@ -50,6 +60,8 @@ float shadowAt(vec3 p){
  }
  return shadowOn*sum/9.;
 }
+`
+export const surfaceShader = `
 void main(){
  float shadow=shadowAt(P);
  if(ground){
@@ -69,7 +81,11 @@ void main(){
  if(effect==2.)col=mix(col,vec3(.92,1.,1.),.23+.22*sin(P.z*5.-time*3.+P.x*3.));
  if(effect==3.)col+=.115*max(0.,sin(P.y*7.+time*6.+P.x*8.));
  if(effect==4.||effect==5.)col=paint*vec3(1.15,.95+.21*sin(P.x*6.+time*9.+P.y*4.),.85);
+ #ifdef WORLD
+ worldShading(col,paint,n,groupID,effect,P);
+ #else
  gl_FragColor=vec4(col,(groupID+1.)/255.);
+ #endif
 }`
 const post = `
 uniform sampler2D sceneColor,sceneDepth;
@@ -112,7 +128,7 @@ export const defaults = {
   mode: 'pixel',
   fixed: false,
 }
-function point(cam, center, angle, el, scale, w, h) {
+export function point(cam, center, angle, el, scale, w, h) {
   const a = angle * rad,
     e = el * rad
   cam.position
@@ -162,7 +178,7 @@ export class Preview {
     const make = (ground) =>
       new T.ShaderMaterial({
         vertexShader: vertex,
-        fragmentShader: fragment,
+        fragmentShader: lighting + surfaceShader,
         side: T.DoubleSide,
         uniforms: Object.fromEntries(
           Object.entries({ ...uniformData, ground }).map(([key, value]) => [
@@ -231,38 +247,9 @@ export class Preview {
       anchor = false,
     } = {},
   ) {
-    const r = this.renderer,
-      s = this.scale,
+    const s = this.scale,
       c = this.center
-    if (r.domElement.width !== w || r.domElement.height !== h)
-      r.setSize(w, h, false)
-    this.color.setSize(w, h)
-    const [mid, lit, alt] = lights[options.light]
-    point(this.sun, c, options.sun, alt, s, s * 1.34, s * 1.34)
-    let key = options.light + options.sun
-    if (this.shadowKey !== key) {
-      this.floor.visible = false
-      this.scene.overrideMaterial = this.shadeMaterial
-      r.setRenderTarget(this.depth)
-      r.render(this.scene, this.sun)
-      this.scene.overrideMaterial = null
-      this.shadowKey = key
-    }
-    const span = Math.max(this.size.x, this.size.z)
-    this.floor.visible = !transparent && options.shadows
-    for (let { uniforms: u } of [this.material, this.floor.material]) {
-      u.lightProjection.value.multiplyMatrices(
-        this.sun.projectionMatrix,
-        this.sun.matrixWorldInverse,
-      )
-      u.sunlight.value.copy(this.sun.position).sub(c).normalize()
-      u.mid.value.fromArray(mid)
-      u.lit.value.fromArray(lit)
-      u.shadowOn.value = Number(options.shadows)
-      u.span.value = span
-      u.center.value.set(c.x, c.z)
-      u.time.value = time
-    }
+    this.prepare(options, w, h, time, transparent)
     const aspect = w / h
     // Bound an entire turn with one camera so the apparent scale stays fixed.
     // Thumbnail renders instead use the exact silhouette from a single angle.
@@ -314,10 +301,48 @@ export class Preview {
     )
     this.cam.translateX(this.offset[0])
     this.cam.translateY(this.offset[1])
+    this.compose(w, h, options.outline)
+  }
+  prepare(options, w, h, time, transparent) {
+    const r = this.renderer,
+      s = this.scale,
+      c = this.center
+    if (r.domElement.width !== w || r.domElement.height !== h)
+      r.setSize(w, h, false)
+    this.color.setSize(w, h)
+    const [mid, lit, alt] = lights[options.light]
+    point(this.sun, c, options.sun, alt, s, s * 1.34, s * 1.34)
+    let key = options.light + options.sun
+    if (this.shadowKey !== key) {
+      this.floor.visible = false
+      this.scene.overrideMaterial = this.shadeMaterial
+      r.setRenderTarget(this.depth)
+      r.render(this.scene, this.sun)
+      this.scene.overrideMaterial = null
+      this.shadowKey = key
+    }
+    const span = Math.max(this.size.x, this.size.z)
+    this.floor.visible = !transparent && options.shadows
+    for (let { uniforms: u } of [this.material, this.floor.material]) {
+      u.lightProjection.value.multiplyMatrices(
+        this.sun.projectionMatrix,
+        this.sun.matrixWorldInverse,
+      )
+      u.sunlight.value.copy(this.sun.position).sub(c).normalize()
+      u.mid.value.fromArray(mid)
+      u.lit.value.fromArray(lit)
+      u.shadowOn.value = Number(options.shadows)
+      u.span.value = span
+      u.center.value.set(c.x, c.z)
+      u.time.value = time
+    }
+  }
+  compose(w, h, outline) {
+    const r = this.renderer
     r.setRenderTarget(this.color)
     r.render(this.scene, this.cam)
     this.quad.material.uniforms.texel.value.set(1 / w, 1 / h)
-    this.quad.material.uniforms.outline.value = options.outline
+    this.quad.material.uniforms.outline.value = outline
     r.setRenderTarget(null)
     r.render(this.quad, this.cam)
   }

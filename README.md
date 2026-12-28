@@ -1,8 +1,29 @@
-# Mosswood Asset Lab
+# Mosswood · Asset Lab and Scene Lab
 
-**[Open the live asset lab](https://vansonleung.github.io/medieval_cute_3D_pixelized/)** in a WebGL 2 browser.
+Open **[Scene Lab](https://vansonleung.github.io/medieval_cute_3D_pixelized/scene.html)** or **[Asset Lab](https://vansonleung.github.io/medieval_cute_3D_pixelized/)** in a WebGL 2 browser.
 
-For offline use, download the repository and open [codes/index.html](codes/index.html). No server or install is needed to preview or export assets.
+For offline use, open [Asset Lab](codes/index.html) to inspect individual models or [Scene Lab](codes/scene.html) to build and explore a map. Keep the `codes` folder together. Both tools run without a server or install.
+
+## Scene Lab v0.2
+
+![Scene Lab showing a medieval village with two cottages, a market square and forest paths](docs/scene-lab.png)
+
+Use the map menu to try **Medieval village**, **Forest campsite**, **Autumn waterfall**, **Winter settlement**, **Construction site** or **Empty meadow**. In the construction scene, switch between foundation, uprights, rafters and a finished cottage to inspect the changing silhouette and shadows.
+
+| Goal | Controls |
+| --- | --- |
+| Arrange objects | Drag a library card onto the map, or select a card and tap the ground. Drag a placed object to move it. Select it to rotate, scale, duplicate or delete it. Snapping uses half-unit increments. |
+| Draw paths and water | Choose Grass, Dirt, Stone or River, set the radius and drag. One stroke counts as one undo step. Use Grass to cover a path or remove water. |
+| Move the camera | Drag empty ground or use the hand tool over objects. Scroll or use − and + to zoom. Use Rotation and Elevation to orbit. Press **0** to reset the camera. |
+| Test visibility | Switch season and light, rotate the sun, change pixel size or toggle outlines and shadows. Try walking behind the stalls at night. |
+| Play | The flag tool sets the start on clear ground. Click **Play** and use WASD, arrow keys or the on-screen pad. Press **Esc** or **Stop** to return to editing. Water and large props use simple collision checks. |
+| Edit quickly | **V** selects, **H** pans, **B** paints and **Esc** cancels a tool. Use Ctrl/Cmd + Z to undo and add Shift to redo. The history holds up to 40 edits and clears when switching presets. |
+
+Each 32 × 32 map holds up to 220 objects. Scene edits are kept in a separate browser draft per preset when local storage is available. **Save** downloads JSON with object transforms, terrain, environment, construction stage, player start and camera settings. **Load** replaces the corresponding preset's draft. Undo reverses the import. **Reset** restores the original preset. Save a copy before moving between browsers or machines.
+
+The editor uses a flat terrain grid and references models by ID. A scene file requires the matching lab assets. The playable character uses a simple walking motion for testing scale and occlusion.
+
+## Asset Lab
 
 ![Mosswood Asset Lab showing the cottage garden](docs/asset-lab.png)
 
@@ -40,6 +61,6 @@ npm run build
 npm test
 ```
 
-The build regenerates the browser bundle, GLBs, thumbnails, sprites, catalog and preview screenshot. For JavaScript-only interface changes, `npm run ui` rebuilds the bundle. The tests validate and reload the GLBs, check sprite bounds, render every model and exercise browser interactions and downloads.
+The build regenerates both browser bundles, GLBs, thumbnails, sprites, catalog and Asset Lab screenshot. For JavaScript-only changes, `npm run ui` rebuilds both bundles. The tests validate and reload the GLBs, check sprite bounds, render every model and exercise both editors, scene files and play controls.
 
-GitHub Pages serves the root of the `gh-pages` branch. To publish a new version, copy `index.html`, `assets/` and `src/style.css` from `codes/` into the same relative paths at the root of that branch, keep `.nojekyll`, and push the branch. Changes to `main` alone leave the live site unchanged.
+GitHub Pages serves the root of the `gh-pages` branch. To publish a new version, copy `index.html`, `scene.html`, `assets/`, `src/style.css` and `src/scene.css` from `codes/` into the same relative paths at the root of that branch, keep `.nojekyll`, and push the branch. Changes to `main` alone leave the live site unchanged.

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Offline 3D and pixel-art asset experiments for a medieval village",
   "scripts": {
-    "test": "node verify.mjs",
+    "test": "node verify.mjs && node verify-scene.mjs",
     "build": "node build.mjs && node thumbs.mjs",
     "ui": "node build.mjs --ui"
   },
