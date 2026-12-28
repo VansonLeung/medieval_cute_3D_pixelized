@@ -880,3 +880,41 @@ body.focus #stage {
     height: 54px;
   }
 }
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+header nav a {
+  font-size: 14px;
+  text-decoration: none;
+  color: #606958;
+  padding: 9px 14px;
+  font-weight: 580;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+header nav a:hover {
+  background: var(--soft);
+}
+header nav a[aria-current] {
+  color: #285236;
+  background: #e7f0e1;
+  font-weight: 690;
+}
+@media (max-width: 700px) {
+  header strong,
+  header .divider,
+  #guide {
+    display: none;
+  }
+  header nav a {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+@media (max-width: 360px) {
+  header img {
+    display: none;
+  }
+}
